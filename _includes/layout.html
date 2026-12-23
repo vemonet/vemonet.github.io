@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="{% if lang %}{{ lang }}{% else %}en-US{% endif %}">
   <head>
     <meta charset="UTF-8" />
     <meta content="IE=edge" http-equiv="X-UA-Compatible" />
@@ -16,38 +16,62 @@
     />
     <meta property="og:type" content="website" />
     <link href="/static/semantic_web_logo.png" rel="icon" type="image/png" />
+    <link rel="alternate" type="application/atom+xml" title="Vincent Emonet" href="/feed.xml" />
   </head>
 
   <body id="top">
-    <div class="page-content">{{ content }}</div>
+    <div class="page-content{% if wide %} page-content-wide{% endif %}">{{ content }}</div>
   </body>
 
   <!-- https://tailwindcss.com/docs/colors -->
   <style>
+    /* Light theme */
     :root {
-      --color-zinc-800: oklch(14.1% 0.005 285.823);
-      --color-zinc-100: oklch(96.7% 0.001 286.375);
-      --color-zing-500: oklch(70.5% 0.015 286.067);
-      --color-gray-100: oklch(96.7% 0.003 264.542);
+      --bg: oklch(97.5% 0.002 286);
+      --fg: oklch(30% 0.006 286);
+      --fg-strong: oklch(20% 0.006 286);
+      --muted: oklch(53% 0.012 286);
+      --border: oklch(89% 0.004 286);
+      --surface: oklch(93.5% 0.003 286);
+      --link: oklch(50% 0.085 250);
     }
 
-    /* html {
-      scrollbar-gutter: stable;
-    } */
+    /* Dark theme: lifted background, softened foreground */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(19% 0.006 286);
+        --fg: oklch(86% 0.004 286);
+        --fg-strong: oklch(94% 0.003 286);
+        --muted: oklch(64% 0.012 286);
+        --border: oklch(30% 0.008 286);
+        --surface: oklch(24% 0.007 286);
+        --link: oklch(78% 0.075 250);
+      }
+    }
 
     body {
       text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
       font-family: sans-serif;
-      background-color: var(--color-zinc-100);
-      color: var(--color-zinc-800);
+      background-color: var(--bg);
+      color: var(--fg);
       margin: 0;
       padding: 0;
       line-height: 1.5;
       font-size: 17px;
     }
 
-    h2 {
+    h1,
+    h2,
+    h3,
+    h4 {
+      color: var(--fg-strong);
       font-weight: 500;
+    }
+
+    strong {
+      color: var(--fg-strong);
+      font-weight: 600;
     }
 
     .page-content {
@@ -77,8 +101,20 @@
       }
     }
 
+    /* Article pages: a fixed reading measure, instead of a width driven by padding */
+    .page-content.page-content-wide {
+      max-width: 44rem;
+      padding: 2rem 1rem 5rem;
+    }
+
+    @media (min-width: 640px) {
+      .page-content.page-content-wide {
+        padding: 4rem 1.5rem 6rem;
+      }
+    }
+
     a {
-      color: var(--color-zing-500);
+      color: var(--link);
       text-decoration: none;
       transition: filter 0.2s ease;
     }
@@ -87,12 +123,18 @@
       filter: brightness(1.2);
     }
 
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2.25rem 0;
+    }
+
     pre {
       border-radius: 0.5rem;
       overflow-x: auto;
       padding: 1rem;
       margin: 1.5rem 0;
-      line-height: 1;
+      line-height: 1.5;
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
@@ -103,23 +145,22 @@
 
     code {
       font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
-      padding: 0.2em 0.4em;
+      font-size: 0.875em;
+      padding: 0.15em 0.4em;
       border-radius: 0.3em;
     }
 
     pre,
     code {
-      background-color: var(--color-zinc-800);
-      color: var(--color-zinc-100);
+      background-color: var(--surface);
+      color: var(--fg-strong);
+      border: 1px solid var(--border);
     }
 
     pre code {
       padding: 0;
       border: none;
-    }
-
-    hr {
-      color: var(--color-gray-200);
+      font-size: 0.9em;
     }
 
     /* Profile buttons */
@@ -148,7 +189,7 @@
       text-decoration: none;
       transition: all 0.2s ease;
       box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-      color: var(--color-zinc-100);
+      color: oklch(96.7% 0.001 286.375);
     }
 
     .profile-button-icon {
@@ -165,21 +206,197 @@
         0 2px 4px -1px rgba(0, 0, 0, 0.06);
     }
 
+    /* Kept light in both themes: the GitHub / HAL / dblp logos are dark artwork */
     .profile-button-grey {
       background-color: oklch(92.8% 0.006 264.531);
-      color: var(--color-zinc-800);
+      color: oklch(20% 0.006 286);
+    }
+
+    /* Syntax highlighting: Shiki colors the tokens, the page keeps its own surface */
+    .shiki {
+      background-color: var(--surface) !important;
     }
 
     @media (prefers-color-scheme: dark) {
-      body {
-        background-color: var(--color-zinc-800);
-        color: var(--color-zinc-100);
+      .shiki,
+      .shiki span {
+        color: var(--shiki-dark) !important;
       }
-      pre,
-      code {
-        background-color: var(--color-zinc-100);
-        color: var(--color-zinc-800);
+    }
+
+    /* Floating table of contents, only when the left gutter is wide enough */
+    .toc,
+    .toc[hidden] {
+      display: none;
+    }
+
+    @media (min-width: 1280px) {
+      .toc:not([hidden]) {
+        display: block;
+        position: fixed;
+        top: 5rem;
+        left: max(1rem, calc(50vw - 39.5rem));
+        width: 14rem;
+        max-height: calc(100vh - 9rem);
+        overflow-y: auto;
+        font-size: 0.8rem;
+        line-height: 1.4;
+        scrollbar-width: thin;
       }
+    }
+
+    .toc-title {
+      margin: 0 0 0.6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.7rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .toc-list li {
+      margin: 0;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 0.35rem 0.75rem;
+      margin-left: -1px;
+      border-left: 1px solid transparent;
+      color: var(--muted);
+    }
+
+    .toc-list a:hover {
+      color: var(--fg);
+      filter: none;
+    }
+
+    .toc-list .toc-sub a {
+      padding-left: 1.6rem;
+      font-size: 0.95em;
+    }
+
+    .toc-list a.is-current {
+      color: var(--fg-strong);
+      border-left-color: var(--link);
+    }
+
+    /* Articles */
+    .post-nav {
+      font-size: 0.9rem;
+    }
+
+    .post {
+      line-height: 1.65;
+    }
+
+    .post h1 {
+      font-size: 1.85rem;
+      line-height: 1.25;
+      margin-bottom: 0.5rem;
+    }
+
+    .post h2 {
+      margin-top: 2.75rem;
+      padding-bottom: 0.3em;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 2rem;
+    }
+
+    .post h3 {
+      margin-top: 2rem;
+      scroll-margin-top: 2rem;
+    }
+
+    .post-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .post img,
+    .post video {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.5rem;
+    }
+
+    .post blockquote {
+      margin: 1.5rem 0;
+      padding-left: 1rem;
+      border-left: 3px solid var(--border);
+      color: var(--muted);
+    }
+
+    .post table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .post th,
+    .post td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .post th {
+      background-color: var(--surface);
+      font-weight: 500;
+    }
+
+    .post .footnotes {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .post .footnotes-sep {
+      margin-top: 4rem;
+    }
+
+    .post .footnote-item {
+      scroll-margin-top: 2rem;
+    }
+
+    .post .footnote-ref a {
+      scroll-margin-top: 2rem;
+      font-size: 0.8em;
+      vertical-align: super;
+      line-height: 0;
+    }
+
+    .post-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .post-list li {
+      margin-bottom: 2rem;
+    }
+
+    .post-list a {
+      font-size: 1.15rem;
+    }
+
+    .post-list time {
+      display: block;
+    }
+
+    .post-list p {
+      margin: 0.3rem 0 0;
+      color: var(--muted);
     }
   </style>
 </html>

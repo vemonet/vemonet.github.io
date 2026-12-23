@@ -1,0 +1,74 @@
+---
+layout: layout.html
+---
+
+<nav class="toc" aria-label="Sommaire" hidden>
+  <p class="toc-title">Sommaire</p>
+  <ol class="toc-list"></ol>
+</nav>
+
+<p class="post-nav"><a href="/posts/">&larr; Posts</a></p>
+
+<article class="post">
+  <h1>{{ title }}</h1>
+  <p class="post-meta">
+    <time datetime="{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
+  </p>
+
+  {{ content }}
+</article>
+
+<p class="post-nav"><a href="/posts/">&larr; Posts</a></p>
+
+<script>
+  // Table of contents, built from the post's top level headings
+  (() => {
+    const nav = document.querySelector('.toc');
+    const list = nav.querySelector('.toc-list');
+    const headings = [...document.querySelectorAll('.post h2, .post h3')];
+    if (headings.length < 3) return;
+
+    const slug = (text) =>
+      text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+    // Sub-entries are trimmed: keep what precedes the colon, else drop the trailing parenthesis
+    const short = (text) => {
+      const colon = text.indexOf(':');
+      if (colon > -1) return text.slice(0, colon).trim();
+      return text.replace(/\s*\([^()]*\)\s*$/, '').trim();
+    };
+
+    const links = new Map();
+    for (const h of headings) {
+      if (!h.id) h.id = slug(h.textContent);
+      const li = document.createElement('li');
+      const isSub = h.tagName === 'H3';
+      if (isSub) li.className = 'toc-sub';
+      const a = document.createElement('a');
+      a.href = `#${h.id}`;
+      a.textContent = isSub ? short(h.textContent) : h.textContent;
+      a.title = h.textContent;
+      li.append(a);
+      list.append(li);
+      links.set(h, a);
+    }
+    nav.hidden = false;
+
+    // Highlight the last heading scrolled past
+    const sync = () => {
+      let current = headings[0];
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top > window.innerHeight * 0.25) break;
+        current = h;
+      }
+      for (const [h, a] of links) a.classList.toggle('is-current', h === current);
+    };
+    addEventListener('scroll', sync, { passive: true });
+    sync();
+  })();
+</script>
