@@ -1,11 +1,11 @@
 ---
-title: '2026, une année compliquée pour la cybersécurité en France'
-description: "Les cyberattaques contre l'État français en 2026."
+title: "2026, l'année qui montre que l'administration française est incapable de sécuriser ses systèmes"
+description: "Pas de double authentification, des dossiers accessibles en changeant un chiffre dans l'URL, des failles connues non corrigées : les fuites de données de l'État français en 2026 expliquées."
 date: 2026-12-10
 lang: fr
 ---
 
-En 2026, l'État français s'est fait voler les données de dizaines de millions de personnes. Cet article reprend chaque fuite et explique comment ils sont entrés (étant donné qu'à m'a connaissance aucun journaliste n'a eu la présence d'esprit de relier tous ces points).
+En 2026, l'État français s'est fait voler les données de dizaines de millions de personnes. Cet article reprend les plus grosses fuites et explique comment ils sont entrés, étant donné qu'à ma connaissance aucun journaliste n'a eu la présence d'esprit de faire son taf proprement et de relier tous ces points en un article facile à lire.
 
 > En résumé :
 >
@@ -54,7 +54,7 @@ Le 7 septembre 2026, l'ANSSI apprend qu'une fuite est revendiquée sur un portai
 
 ### Ministère de l'Intérieur : d'un PC personnel à Dijon au fichier des personnes recherchées (fin 2025)
 
-Le 19 septembre 2025, un agent du ministère de l'Agriculture consulte sa messagerie professionnelle depuis son PC personnel, à Dijon. Il clique sur un lien vers un faux site de logiciel de montage audio, et son poste est infecté par [Rhadamanthys](https://next.ink/252664/le-piratage-du-ministere-de-linterieur-un-coup-de-bol-opportuniste-et-meme-pas-cible/). C'est un _infostealer_, loué 300 à 500 dollars par mois, qui récupère les mots de passe enregistrés dans le navigateur. L'attaquant passe ensuite deux mois et demi à rebondir d'une administration à l'autre, franchit une douzaine de couches et arrive dans les boîtes mail de policiers.
+Le 19 septembre 2025, un agent du ministère de l'Agriculture consulte sa messagerie professionnelle depuis son PC personnel, à Dijon. Il clique sur un lien vers un faux site de logiciel de montage audio, et son poste est infecté par [Rhadamanthys](https://next.ink/252664/le-piratage-du-ministere-de-linterieur-un-coup-de-bol-opportuniste-et-meme-pas-cible/). C'est un _infostealer_ qui récupère les mots de passe enregistrés dans le navigateur. L'attaquant passe ensuite deux mois et demi à rebondir d'une administration à l'autre, franchit une douzaine de couches et arrive dans les boîtes mail de policiers.
 
 Il y cherche des mots-clés. Un agent avait envoyé en clair le code d'un accès de secours au portail CHEOPS, qui ouvre sur les applications de police. Cet accès demandait un identifiant et un code à six chiffres, au lieu de la carte à puce normalement obligatoire. Sept applications ont été atteintes, dont le [FPR (personnes recherchées) et le TAJ (antécédents judiciaires)](https://next.ink/215242/piratage-du-ministere-de-linterieur-les-fichiers-taj-et-fpr-ont-bien-ete-consultes/). L'enquête a établi que 96 fiches individuelles avaient été extraites. La police n'était pas visée au départ, l'attaquant a avancé là où ça passait. Aucune alerte ne s'est déclenchée quand une machine inconnue s'est connectée à ces systèmes.
 
