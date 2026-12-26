@@ -224,13 +224,99 @@
       }
     }
 
-    /* Floating table of contents, only when the left gutter is wide enough */
+    /* Table of contents: floating in the left gutter when it is wide enough, else a panel opened by a button */
     .toc,
-    .toc[hidden] {
+    .toc[hidden],
+    .toc-toggle[hidden] {
       display: none;
     }
 
+    @media (max-width: 1279.98px) {
+      .toc-toggle:not([hidden]) {
+        position: fixed;
+        z-index: 11;
+        bottom: calc(1rem + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        max-width: min(calc(100vw - 2rem), 24rem);
+        padding: 0.7rem 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background-color: color-mix(in oklch, var(--surface) 88%, transparent);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+        color: var(--fg-strong);
+        font: inherit;
+        font-size: 0.875rem;
+        line-height: 1.25;
+        cursor: pointer;
+      }
+
+      .toc-toggle svg {
+        flex: none;
+        color: var(--link);
+      }
+
+      .toc-toggle-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .toc.is-open {
+        display: block;
+        position: fixed;
+        z-index: 10;
+        bottom: calc(4.5rem + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        box-sizing: border-box;
+        width: min(calc(100vw - 2rem), 24rem);
+        max-height: min(65vh, 32rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 1.1rem 1.25rem;
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        background-color: var(--bg);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+        font-size: 0.9rem;
+        line-height: 1.4;
+        animation: toc-in 0.18s ease-out;
+      }
+
+      .toc.is-open .toc-list a {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+
+      /* Keep the end of the post clear of the button */
+      body:has(.toc-toggle:not([hidden])) {
+        padding-bottom: 4.5rem;
+      }
+    }
+
+    @keyframes toc-in {
+      from {
+        opacity: 0;
+        translate: 0 0.75rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toc.is-open {
+        animation: none;
+      }
+    }
+
     @media (min-width: 1280px) {
+      .toc-toggle {
+        display: none;
+      }
+
       .toc:not([hidden]) {
         display: block;
         position: fixed;

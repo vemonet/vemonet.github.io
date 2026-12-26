@@ -2,10 +2,18 @@
 layout: layout.html
 ---
 
-<nav class="toc" aria-label="Sommaire" hidden>
+<nav class="toc" id="toc" aria-label="Sommaire" hidden>
   <p class="toc-title">Sommaire</p>
   <ol class="toc-list"></ol>
 </nav>
+
+<!-- Small screens: floating button showing the current section, opens the table of contents -->
+<button class="toc-toggle" type="button" aria-controls="toc" aria-expanded="false" aria-label="Sommaire" hidden>
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d="M2 4h12M5 8h9M5 12h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+  </svg>
+  <span class="toc-toggle-label">Sommaire</span>
+</button>
 
 <p class="post-nav"><a href="/posts/">&larr; Posts</a></p>
 
@@ -25,6 +33,8 @@ layout: layout.html
   (() => {
     const nav = document.querySelector('.toc');
     const list = nav.querySelector('.toc-list');
+    const toggle = document.querySelector('.toc-toggle');
+    const label = toggle.querySelector('.toc-toggle-label');
     const headings = [...document.querySelectorAll('.post h2, .post h3')];
     if (headings.length < 3) return;
 
@@ -58,15 +68,37 @@ layout: layout.html
       links.set(h, a);
     }
     nav.hidden = false;
+    toggle.hidden = false;
+
+    // Small screens: open and close the panel, centered on the current section
+    const setOpen = (open) => {
+      nav.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open);
+      const current = list.querySelector('.is-current');
+      if (open && current) nav.scrollTop = current.offsetTop - nav.clientHeight / 2;
+    };
+    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+    list.addEventListener('click', (e) => e.target.closest('a') && setOpen(false));
+    document.addEventListener('click', (e) => {
+      if (!nav.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !nav.classList.contains('is-open')) return;
+      setOpen(false);
+      toggle.focus();
+    });
 
     // Highlight the last heading scrolled past
     const sync = () => {
+      const threshold = window.innerHeight * 0.25;
       let current = headings[0];
       for (const h of headings) {
-        if (h.getBoundingClientRect().top > window.innerHeight * 0.25) break;
+        if (h.getBoundingClientRect().top > threshold) break;
         current = h;
       }
       for (const [h, a] of links) a.classList.toggle('is-current', h === current);
+      const started = headings[0].getBoundingClientRect().top <= threshold;
+      label.textContent = started ? links.get(current).textContent : 'Sommaire';
     };
     addEventListener('scroll', sync, { passive: true });
     sync();
