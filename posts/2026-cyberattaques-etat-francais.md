@@ -46,6 +46,10 @@ Le 14 avril, l'Éducation nationale confirme l'exfiltration des données de [pr�
 
 > Deux portails, deux ministères, le même défaut de conception, révélé la même semaine. Il suffisait de compter jusqu'à 19 millions.
 
+### Service national universel : encore une IDOR (septembre 2026)
+
+Le 7 septembre 2026, l'ANSSI apprend qu'une fuite est revendiquée sur un portail du SNU. [LunarisSec dit être passé par une IDOR](https://www.piratage.fr/incidents/snu-lunarissec-septembre-2026). La fuite [aurait exposé 275 000 utilisateurs](https://www.cert.ssi.gouv.fr/uploads/CERTFR-2026-CTI-006.pdf) : noms, mails, téléphones, rôles, informations géographiques. Le ministère évoque de son côté [la création frauduleuse de comptes de responsables de structure](https://www.cyberattaque.org/cyberattaque-contre-le-snu-plus-de-275-000-comptes-revendiques/). L'enquête était encore en cours fin septembre.
+
 ## 2. Le cas le plus courant : obtenir un mot de passe, pas de MFA
 
 ### Ministère de l'Intérieur : d'un PC personnel à Dijon au fichier des personnes recherchées (fin 2025)
@@ -98,7 +102,18 @@ Un escroc peut maintenant appeler en disant : "Bonjour, ici l'ASP, concernant vo
 
 Dans la nuit du 25 au 26 juillet, [un compte professionnel est usurpé](https://www.education.gouv.fr/incident-de-securite-affectant-les-donnees-de-personnels-de-l-education-nationale-505407) et donne accès au système de formation des personnels. Il contient les données de **tous les agents ayant exercé depuis 2001**, avec pour une partie le numéro de sécurité sociale. L'accès externe n'est coupé que le lendemain. Mi-août, ZeroBytes revendique [43 Go et 2 500 fichiers](https://www.macg.co/ailleurs/2026/08/cyberattaque-dix-jours-de-la-rentree-leducation-nationale-au-chomage-technique-310517) couvrant vingt ans d'archives scolaires, alors que le ministère affirmait qu'aucune donnée d'élève ne se trouvait dans ce système. Les rectorats de Toulouse et Nantes sont perturbés à dix jours de la rentrée.
 
+L'ANSSI a depuis chiffré les dégâts. L'attaquant a potentiellement pu exfiltrer [les données de 4,35 millions d'enseignants](https://www.cert.ssi.gouv.fr/uploads/CERTFR-2026-CTI-006.pdf) : identité, affectation, grade, formation, indemnités. La base élèves de l'académie de Créteil est aussi sortie, avec **un million d'élèves**, leurs responsables légaux et des enseignants. L'académie ne l'a reconnu que [le 21 septembre](https://www.cafepedagogique.net/2026/09/22/fuite-de-donnees-personnelles-dans-lacademie-de-creteil/) : dates de naissance, mails, numéros de portable, notes, appréciations et identifiants nationaux des élèves.
+
 Le ministère n'a pas dit comment ce compte a été pris. Un mot de passe seul a suffi, alors qu'avec un second facteur un identifiant volé ne donne rien. C'est le même trou que sur les portails de la police et le SIA, dans un troisième ministère.
+
+### En bonus : Bloctel, Tchap, les douanes et TRACFIN (juin-août 2026)
+
+Quatre autres incidents décrits par [le rapport de l'ANSSI](https://www.cert.ssi.gouv.fr/uploads/CERTFR-2026-CTI-006.pdf) :
+
+- **Bloctel.** Le 7 août, le compte professionnel d'une entreprise sert à télécharger des listes de numéros. Elles permettent d'en identifier environ 600 000 inscrits sur la liste anti-démarchage. Leurs propriétaires avaient demandé qu'on ne les appelle plus.
+- **Tchap.** Le 19 août, la DINUM détecte le piratage du compte d'un agent de l'Éducation nationale sur la messagerie de l'État. Les conversations auxquelles il avait accès sont exfiltrées, dont certaines de la DGFiP et du cadastre.
+- **Les douanes.** Trois messageries d'agents sont compromises et vidées de données. L'un des comptes donnait accès à un serveur d'échange avec des prestataires, compromis lui aussi.
+- **TRACFIN.** Le service antiblanchiment est touché par un sous-traitant de son prestataire d'assistance. Entre fin juin et mi-juillet, les coordonnées de 136 professionnels et le contenu de 213 demandes d'assistance sont volés. Aucune donnée sensible sur les déclarations de soupçon n'a été exposée, selon l'ANSSI.
 
 ## 3. Des outils d'analyse branchés sur les bases de production
 
@@ -144,22 +159,27 @@ Le risque immédiat est le faux SMS de l'ANTAI. L'arnaque existe depuis des ann�
 
 ## Récapitulatif
 
-| Affaire                                       | Comment ils sont entrés                                                                                          | Difficulté                            | Suspect                                |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------- |
-| ANTS (11,7 M)                                 | IDOR : incrémenter un ID dans l'URL                                                                              | Nulle                                 | 15 ans, mis en examen                  |
-| ÉduConnect (3,5 M)                            | IDOR + compte agent usurpé                                                                                       | Nulle                                 | Inconnu                                |
-| Intérieur TAJ / FPR                           | Infostealer sur un PC perso, rebonds entre administrations, code d'accès de secours trouvé en clair dans un mail | Faible, mais 2 mois de patience       | 22 ans, écroué                         |
-| SIA (62 k armes)                              | Compte d'une armurerie, sans MFA                                                                                 | Très faible                           | Inconnu                                |
-| E-campus Police (176 k)                       | Plateforme d'un prestataire compromise                                                                           | Faible                                | 21 ans (HexDex), écroué                |
-| DGFiP impôts (678 k)                          | Identifiant VPN d'agent usurpé                                                                                   | Faible                                | 18 ans, écroué · 15 ans, mis en examen |
-| DGFiP cadastre (432 k)                        | Compte compromis, simple code par mail en guise de MFA                                                           | Faible                                | Les mêmes (ZeroBytes)                  |
-| ASP (NIR + RIB)                               | Compte utilisateur du portail Profil compromis                                                                   | Faible                                | Inconnu                                |
-| ASP Coup de pouce énergie (143 k IBAN)        | Compte utilisateur, puis IDOR revendiquée                                                                        | Nulle                                 | Inconnu                                |
-| Éducation nationale (43 Go)                   | Compte professionnel usurpé                                                                                      | Faible                                | Revendiqué par ZeroBytes               |
-| DINUM                                         | Faille Metabase (injection SQL sans authentification)                                                            | Moyenne                               | Inconnu (0xSec)                        |
-| ANSSI, laboratoire d'innovation (118 comptes) | La même faille Metabase                                                                                          | Moyenne                               | Inconnu                                |
-| Zéro Logement Vacant (48 M)                   | Session super-admin Metabase, puis mot de passe PostgreSQL stocké en clair                                       | Entrée non documentée, suite triviale | Revendiqué par ZeroBytes               |
-| Amendes.gouv.fr (2,7 M amendes)               | Inconnu, chez un prestataire de l'ANTAI                                                                          | Inconnue                              | Inconnu (Angel_Batista)                |
+| Affaire                                              | Comment ils sont entrés                                                                                          | Difficulté                            | Suspect                                |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------- |
+| ANTS (11,7 M)                                        | IDOR : incrémenter un ID dans l'URL                                                                              | Nulle                                 | 15 ans, mis en examen                  |
+| ÉduConnect (3,5 M)                                   | IDOR + compte agent usurpé                                                                                       | Nulle                                 | Inconnu                                |
+| SNU (275 k, revendiqué)                              | IDOR revendiquée, comptes créés frauduleusement                                                                  | Nulle                                 | Revendiqué par LunarisSec              |
+| Intérieur TAJ / FPR                                  | Infostealer sur un PC perso, rebonds entre administrations, code d'accès de secours trouvé en clair dans un mail | Faible, mais 2 mois de patience       | 22 ans, écroué                         |
+| SIA (62 k armes)                                     | Compte d'une armurerie, sans MFA                                                                                 | Très faible                           | Inconnu                                |
+| E-campus Police (176 k)                              | Plateforme d'un prestataire compromise                                                                           | Faible                                | 21 ans (HexDex), écroué                |
+| DGFiP impôts (678 k)                                 | Identifiant VPN d'agent usurpé                                                                                   | Faible                                | 18 ans, écroué · 15 ans, mis en examen |
+| DGFiP cadastre (432 k)                               | Compte compromis, simple code par mail en guise de MFA                                                           | Faible                                | Les mêmes (ZeroBytes)                  |
+| ASP (NIR + RIB)                                      | Compte utilisateur du portail Profil compromis                                                                   | Faible                                | Inconnu                                |
+| ASP Coup de pouce énergie (143 k IBAN)               | Compte utilisateur, puis IDOR revendiquée                                                                        | Nulle                                 | Inconnu                                |
+| Éducation nationale (4,35 M enseignants, 1 M élèves) | Compte professionnel usurpé                                                                                      | Faible                                | Revendiqué par ZeroBytes               |
+| Bloctel (600 k numéros)                              | Compte professionnel d'une entreprise                                                                            | Faible                                | Inconnu                                |
+| Tchap                                                | Compte d'un agent compromis                                                                                      | Faible                                | Inconnu                                |
+| Douanes                                              | Trois messageries d'agents compromises                                                                           | Faible                                | Inconnu                                |
+| TRACFIN (136 professionnels)                         | Sous-traitant d'un prestataire compromis                                                                         | Inconnue                              | Inconnu                                |
+| DINUM                                                | Faille Metabase (injection SQL sans authentification)                                                            | Moyenne                               | Inconnu (0xSec)                        |
+| ANSSI, laboratoire d'innovation (118 comptes)        | La même faille Metabase                                                                                          | Moyenne                               | Inconnu                                |
+| Zéro Logement Vacant (48 M)                          | Session super-admin Metabase, puis mot de passe PostgreSQL stocké en clair                                       | Entrée non documentée, suite triviale | Revendiqué par ZeroBytes               |
+| Amendes.gouv.fr (2,7 M amendes)                      | Inconnu, chez un prestataire de l'ANTAI                                                                          | Inconnue                              | Inconnu (Angel_Batista)                |
 
 Ce qui revient à chaque fois :
 
